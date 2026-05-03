@@ -1599,8 +1599,6 @@ def main():
     glutInitWindowPosition(0, 0)
     glutCreateWindow(b"Vortex Slayer")
 
-    glEnable(GL_DEPTH_TEST)
-
     set_level(0)
 
     glutDisplayFunc(showScreen)
