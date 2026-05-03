@@ -3,6 +3,7 @@ from OpenGL.GLUT import *
 from OpenGL.GLU import *
 import math
 import random
+import time
 
 # =========================================================
 # Required given variables
@@ -80,58 +81,63 @@ boss_bullets = []
 BULLET_SPEED = 300
 BULLET_MAX_DIST = 650
 
-anim_t = 0.0                  
-cheat_swing_cd = 0.0          
-
+anim_t = 0.0
+cheat_swing_cd = 0.0
 
 # =========================================================
-# FEATURE INDEX  —  Ctrl+F the [FEATURE X] tag to jump there
+# FEATURE INDEX  --  Ctrl+F the [FEATURE X] tag to jump there
 # ---------------------------------------------------------
+#
 #  [FEATURE 1] SWORD SWING
-#    draw_character()      3D sword arm & swing arc
-#    draw_sword_overlay()  2D left-side overlay (first-person)
-#    sword_attack()        hit detection
-#    mouseListener()       left-click trigger
-#    update_game()         swing timer + cheat auto-swing
+#    draw_character()     L.171   3D sword arm & swing arc
+#    draw_sword_overlay() L.524   2D left-side overlay (first-person)
+#    sword_attack()       L.1121  hit detection on click
+#    mouseListener()      L.1461  left-click trigger
+#    update_game()        L.1165  swing timer
+#    update_game()        L.1174  cheat auto-swing
 #
 #  [FEATURE 2] PRESS F TO INTERACT
-#    nearby_prompt()       shows "Press F" hint
-#    try_interact()        item pickup & NPC dialogue
-#    keyboardListener()    F key handler
+#    nearby_prompt()      L.987   shows "Press F" hint
+#    try_interact()       L.1015  item pickup & NPC dialogue
+#    keyboardListener()   L.1412  F key handler
 #
 #  [FEATURE 3] LEVEL SWITCH (Y) + AUTO TRANSITION L3->L4
-#    keyboardListener()    Y key
-#    finish_dialogue()     "l3_end" tag starts the fade
-#    update_game()         transition_active countdown
-#    showScreen()          fade-to-white overlay
+#    keyboardListener()   L.1407  Y key manual switch
+#    finish_dialogue()    L.639   "l3_end" tag starts the fade
+#    update_game()        L.1185  3-second countdown
+#    showScreen()         L.1549  fade-to-white overlay render
 #
 #  [FEATURE 4] CHAT BOX  (Dialogue System)
-#    draw_dialogue_overlay()  renders the box
-#    start_dialogue()         opens a sequence
-#    finish_dialogue()        closes + side-effects
-#    keyboardListener()       SPACE advances lines
+#    draw_dialogue_overlay() L.551   renders the box
+#    start_dialogue()         L.597   opens a sequence
+#    finish_dialogue()        L.607   closes + side-effects
+#    keyboardListener()       L.1378  SPACE advances lines
 #
 #  [FEATURE 5] FINCH SHOOTS BULLETS
-#    draw_boss_bullets()   renders projectiles
-#    update_game()         firing + movement + hit check
+#    draw_boss_bullets()  L.341   renders projectiles
+#    update_game()        L.1303  firing logic
+#    update_game()        L.1327  bullet movement + hit check
 #
 #  [FEATURE 6] HEALTH BAR + GRADUAL MAX-HP RECOVERY
-#    draw_health_bar()     renders the HP bar
-#    update_game()         max_hp rises slowly to target
+#    draw_health_bar()    L.475   renders the HP bar
+#    update_game()        L.1196  max_hp rises slowly to target
 #
 #  [FEATURE 7] PROXIMITY DAMAGE IN CHEAT MODE
-#    update_game()         boss loses 45 HP/s when Vito moves near
+#    update_game()        L.1295  boss loses 45 HP/s when Vito moves near
 #
 #  [FEATURE 8] TRAP DAMAGE OVER TIME
-#    draw_traps()          renders red trap tiles
-#    update_game()         10 HP per contact (0.8 s cooldown)
-# =========================================================
+#    draw_traps()         L.266   renders red trap tiles
+#    update_game()        L.1210  10 HP per contact, 0.8 s cooldown
+#
+#  [FEATURE 9] ENEMY PATROL AI
+#    update_game()        L.1221  random wander when player is far; chase on enter
+#
+# =============================================================
 
 
 # =========================================================
 # Text function from given structure
 # =========================================================
-# Used by [FEATURE 4] dialogue text and all HUD labels
 def draw_text(x, y, text, font=GLUT_BITMAP_HELVETICA_18):
     glColor3f(1, 1, 1)
     glMatrixMode(GL_PROJECTION)
@@ -1509,7 +1515,7 @@ def setupCamera():
 def idle():
     global last_time
 
-    now = glutGet(GLUT_ELAPSED_TIME) / 1000.0
+    now = time.time()
 
     if last_time == 0:
         last_time = now
@@ -1532,6 +1538,27 @@ def showScreen():
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
     glLoadIdentity()
     glViewport(0, 0, 1000, 800)
+
+    # Sky background drawn as a fullscreen 2D quad (replaces glClearColor)
+    glMatrixMode(GL_PROJECTION)
+    glPushMatrix()
+    glLoadIdentity()
+    gluOrtho2D(0, 1000, 0, 800)
+    glMatrixMode(GL_MODELVIEW)
+    glPushMatrix()
+    glLoadIdentity()
+    glColor3f(0.52, 0.80, 0.92)
+    glBegin(GL_QUADS)
+    glVertex3f(0,    0,    0)
+    glVertex3f(1000, 0,    0)
+    glVertex3f(1000, 800,  0)
+    glVertex3f(0,    800,  0)
+    glEnd()
+    glPopMatrix()
+    glMatrixMode(GL_PROJECTION)
+    glPopMatrix()
+    glMatrixMode(GL_MODELVIEW)
+    glClear(GL_DEPTH_BUFFER_BIT)
 
     setupCamera()
 
@@ -1572,9 +1599,6 @@ def main():
     glutCreateWindow(b"Minecraft Coated Narrative Sword Game - CSE423")
 
     glEnable(GL_DEPTH_TEST)
-
-    # Minecraft-style sky color
-    glClearColor(0.52, 0.80, 0.92, 1)
 
     set_level(0)
 
