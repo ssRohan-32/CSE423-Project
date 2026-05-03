@@ -70,7 +70,7 @@ last_time = 0
 
 camera_mode = "third"        
 has_relic_in_hand = False     
-transition_active = False     # fade-to-white L3→L4
+transition_active = False    
 transition_timer = 0.0
 relic_in_hannah_hand = False  
 hannah_visible = True         
@@ -1597,7 +1597,7 @@ def main():
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH)
     glutInitWindowSize(1000, 800)
     glutInitWindowPosition(0, 0)
-    glutCreateWindow(b"Minecraft Coated Narrative Sword Game - CSE423")
+    glutCreateWindow(b"Vortex Slayer")
 
     glEnable(GL_DEPTH_TEST)
 
