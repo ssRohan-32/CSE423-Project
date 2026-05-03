@@ -1301,7 +1301,7 @@ def update_game(dt):
 
         # [FEATURE 7] Proximity damage in cheat mode: 45 HP/s if Vito moves within 260 units
         if cheat_mode and player_moved_timer > 0 and d < 260:
-            boss["hp"] -= 45 * dt
+            boss["hp"] -= 25 * dt
             objective = "Cheat damage active: keep moving near Finch."
 
         if boss["hp"] <= 0 and not level_complete and not dialogue_active:
