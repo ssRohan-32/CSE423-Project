@@ -1,95 +1,105 @@
 ================================================================
   MINECRAFT COATED NARRATIVE SWORD GAME - CSE423
-  9 Distinct Features
+  Feature List (Ctrl+F [FEATURE X] in test.py to jump to code)
 ================================================================
 
-1. NARRATIVE-DRIVEN MULTI-LEVEL PROGRESSION
-   The game unfolds across five distinct acts: a Prologue, three
-   gameplay levels, and an Epilogue. Each stage advances a continuous
-   story following Vito's journey of betrayal, recovery, and
-   confrontation. Level transitions are gated by story events rather
-   than simple win conditions, ensuring the player experiences the
-   full narrative arc before moving on.
+[FEATURE 1]  SWORD SWING
+   In third-person the sword is drawn as part of the 3D character
+   model. A shoulder pivot uses glRotatef() on swing_val (0->1->0)
+   to arc the arm in a slashing motion. In first-person a 2D overlay
+   is drawn on the LEFT side of the screen using gluOrtho2D()
+   coordinates; the same swing_val shifts and rotates the blade.
+   Left mouse click triggers the swing and calls sword_attack(),
+   which checks range and facing angle to deal damage.
 
 ----------------------------------------------------------------
 
-2. DUAL CAMERA PERSPECTIVE (FIRST-PERSON & THIRD-PERSON)
-   Players toggle between a third-person overhead view and a
-   first-person perspective using the V key. In first-person mode,
-   the 3D character model is hidden and replaced with a 2D sword
-   overlay on the left side of the screen, simulating a held weapon.
-   The camera uses gluLookAt() to position itself at head height and
-   look along the player's facing direction.
+[FEATURE 2]  PRESS F TO INTERACT
+   nearby_prompt() continuously checks whether Vito is within range
+   of an item or NPC and displays a "Press F" hint on the HUD.
+   Pressing F calls try_interact(), which handles item pickup
+   (potions, sword, relic) and NPC dialogue triggers depending
+   on the current level and level_stage.
 
 ----------------------------------------------------------------
 
-3. 2D SWORD OVERLAY WITH SWING ANIMATION (FIRST-PERSON)
-   In first-person mode, the sword is rendered as a 2D overlay using
-   gluOrtho2D() coordinates. When the player attacks (left mouse
-   click), a smooth sine-arc animation plays: the blade swings
-   inward and upward then returns to rest. The swing value (0 to 1)
-   controls both the translation and rotation of the overlay,
-   creating a realistic slashing feel without any 3D mesh.
+[FEATURE 3]  LEVEL SWITCH (Y) + AUTO TRANSITION L3->L4
+   Pressing Y manually moves to the next level when level_complete
+   is True. The L3->L4 transition is different: defeating the boss
+   triggers the "l3_end" dialogue tag in finish_dialogue(), which
+   sets transition_active=True and starts a 3-second countdown.
+   During that time update_game() ticks transition_timer down, and
+   showScreen() draws a solid white overlay over the scene once the
+   second half of the countdown is reached, creating a fade-to-white
+   cinematic before set_level(4) is called automatically.
 
 ----------------------------------------------------------------
 
-4. MINECRAFT-STYLE BLOCK CHARACTER MODELS
-   All characters — Vito, Hannah, Finch, enemies, and the boss —
-   are built entirely from glutSolidCube() primitives scaled and
-   translated to form a head, torso, two arms, two legs, and an
-   optional sword. The sword arm uses a shoulder pivot with
-   glRotatef() to animate swings. The boss is rendered at 1.8x
-   scale with a dark red palette to visually distinguish it.
+[FEATURE 4]  CHAT BOX  (Dialogue System)
+   start_dialogue() opens a sequence by storing lines and an "after"
+   tag. draw_dialogue_overlay() renders a dark panel at the bottom
+   of the screen with the current line and a "Press SPACE" prompt.
+   Each SPACE press in keyboardListener() advances dialogue_index.
+   When the last line is passed, finish_dialogue() fires side-effects
+   based on the "after" tag (stat changes, level flags, transitions).
 
 ----------------------------------------------------------------
 
-5. INJURY & GRADUAL RECOVERY PROGRESSION SYSTEM
-   The prologue's betrayal event permanently reduces Vito's max HP
-   from 100 to 60. Throughout Levels 1 and 2, the player collects
-   potions that raise the max HP recovery target. Max HP then
-   recovers continuously at a fixed rate (7 HP/second) until the
-   target is reached, rather than snapping instantly. This creates
-   a slow, earned sense of recovery tied directly to story events.
+[FEATURE 5]  FINCH SHOOTS BULLETS
+   While the boss is alive and Vito is within 500 units, Finch fires
+   one projectile every 2 seconds. Each bullet stores a velocity
+   vector (dx, dy) and a distance counter. Every frame update_game()
+   moves the bullet and checks if it hit the player (22-unit radius).
+   A hit deals 15 HP damage. Bullets also despawn after travelling
+   650 units. draw_boss_bullets() renders them as glowing red-orange
+   cubes with a sine-driven flicker on the orange channel.
 
 ----------------------------------------------------------------
 
-6. CHEAT MODE WITH CONDITIONAL AUTO-ATTACK
-   Pressing C toggles cheat mode. In cheat mode, the sword
-   automatically swings every 0.5 seconds and deals increased
-   damage (70 per hit on enemies, 80 on the boss). Against the
-   boss specifically, proximity-based passive damage (45 HP/s) is
-   also applied — but only while Vito is actively moving, forcing
-   the player to keep engaging rather than standing still.
+[FEATURE 6]  HEALTH BAR + GRADUAL MAX-HP RECOVERY
+   draw_health_bar() renders a red bar proportional to hp/max_hp
+   inside a grey track. Max HP is not restored instantly; instead,
+   collecting a green potion raises recovery_target by 15. Then
+   update_game() increases max_hp and hp at 7 HP/s each frame until
+   max_hp reaches recovery_target, giving a slow, earned recovery.
 
 ----------------------------------------------------------------
 
-7. SNAKE-PATH DUNGEON WITH TRAP TILES & ENEMY PLACEMENT
-   Level 2 features an S-shaped maze generated entirely from wall
-   segments with deliberate gaps for navigation. Red trap tiles are
-   positioned at corridor choke points and gap approaches. Stepping
-   on a trap reduces HP by 10 with an 0.8-second cooldown to
-   prevent instant death from sustained contact. Max HP potions
-   (green blocks) are placed strategically along the safe path.
+[FEATURE 7]  PROXIMITY DAMAGE IN CHEAT MODE
+   When cheat mode (C key) is active and Vito is within 260 units of
+   the boss AND has moved recently (player_moved_timer > 0), the boss
+   loses 45 HP per second automatically. The movement requirement
+   prevents the player from standing still and winning passively.
 
 ----------------------------------------------------------------
 
-8. BOSS FIGHT WITH PROJECTILE SYSTEM
-   The Level 3 boss (Finch) has 260 HP, actively chases Vito, and
-   fires projectiles every 2 seconds when within range. Bullets are
-   drawn as glowing red-orange cubes with a flickering colour driven
-   by a sine function on the global animation timer. Each bullet
-   travels up to 650 units before despawning, and deals 15 damage
-   on contact with the player.
+[FEATURE 8]  TRAP DAMAGE OVER TIME
+   Red trap tiles are drawn by draw_traps() as coloured blocks with a
+   dark warning mark. In update_game(), if the player centre is within
+   (size/2 + 15) units of a trap and a 0.8-second cooldown has
+   expired, 10 HP is subtracted and the cooldown resets. This allows
+   brief overlaps without instant death but punishes slow movement.
 
-----------------------------------------------------------------
+================================================================
+  IDEAS FOR A 9TH FEATURE
+================================================================
 
-9. CINEMATIC EPILOGUE WITH SCRIPTED SCENE EVENTS
-   The epilogue is a fully scripted cinematic level. A 3-second
-   fade-to-white transition leads into it after the boss is defeated.
-   As the player advances through the dialogue with Hannah, specific
-   lines trigger in-scene events: the legendary relic appears in
-   Hannah's hand at dialogue line 3, then both Hannah and the relic
-   vanish at line 4. The scene ends in a white field of purple
-   flowers, leaving the story's meaning open to interpretation.
+  A) ENEMY PATROL AI
+     When Vito is far away (d > 420), enemies currently stand still.
+     Add a simple waypoint list to each enemy dict and make them walk
+     between points when idle. This makes levels feel alive and
+     forces the player to watch their surroundings.
+
+  B) STAMINA / DODGE ROLL
+     Add a stamina bar beneath the HP bar. Pressing SHIFT performs a
+     short-range roll in the facing direction (fast translate + brief
+     invincibility). Stamina depletes on use and recovers over time.
+     This adds a skill-based escape mechanic against traps and boss.
+
+  C) MINI-MAP (2D OVERHEAD)
+     Draw a small 80x80 2D overlay in the top-right corner using
+     gluOrtho2D(). Render Vito as a white dot, enemies as red dots,
+     NPCs as green dots, and wall outlines as grey lines. Helps
+     navigation in the dungeon levels where the path is complex.
 
 ================================================================

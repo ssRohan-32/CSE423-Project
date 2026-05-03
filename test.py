@@ -67,26 +67,71 @@ trap_cooldown = 0
 player_moved_timer = 0
 last_time = 0
 
-camera_mode = "third"        # "third" or "first"
-has_relic_in_hand = False     # Vito dual-wields at end of L3
+camera_mode = "third"        
+has_relic_in_hand = False     
 transition_active = False     # fade-to-white L3→L4
 transition_timer = 0.0
-relic_in_hannah_hand = False  # relic shown in Hannah's hand
-hannah_visible = True         # Hannah visible flag
-sword_swinging = False        # swing animation active
-sword_swing_t = 0.0           # swing animation time 0..1
+relic_in_hannah_hand = False  
+hannah_visible = True         
+sword_swinging = False        
+sword_swing_t = 0.0           
 
-boss_bullets = []             # projectiles fired by Finch
+boss_bullets = []             
 BULLET_SPEED = 300
 BULLET_MAX_DIST = 650
 
-anim_t = 0.0                  # global animation timer (replaces glutGet)
-cheat_swing_cd = 0.0          # cooldown for cheat-mode auto sword swing
+anim_t = 0.0                  
+cheat_swing_cd = 0.0          
+
+
+# =========================================================
+# FEATURE INDEX  —  Ctrl+F the [FEATURE X] tag to jump there
+# ---------------------------------------------------------
+#  [FEATURE 1] SWORD SWING
+#    draw_character()      3D sword arm & swing arc
+#    draw_sword_overlay()  2D left-side overlay (first-person)
+#    sword_attack()        hit detection
+#    mouseListener()       left-click trigger
+#    update_game()         swing timer + cheat auto-swing
+#
+#  [FEATURE 2] PRESS F TO INTERACT
+#    nearby_prompt()       shows "Press F" hint
+#    try_interact()        item pickup & NPC dialogue
+#    keyboardListener()    F key handler
+#
+#  [FEATURE 3] LEVEL SWITCH (Y) + AUTO TRANSITION L3->L4
+#    keyboardListener()    Y key
+#    finish_dialogue()     "l3_end" tag starts the fade
+#    update_game()         transition_active countdown
+#    showScreen()          fade-to-white overlay
+#
+#  [FEATURE 4] CHAT BOX  (Dialogue System)
+#    draw_dialogue_overlay()  renders the box
+#    start_dialogue()         opens a sequence
+#    finish_dialogue()        closes + side-effects
+#    keyboardListener()       SPACE advances lines
+#
+#  [FEATURE 5] FINCH SHOOTS BULLETS
+#    draw_boss_bullets()   renders projectiles
+#    update_game()         firing + movement + hit check
+#
+#  [FEATURE 6] HEALTH BAR + GRADUAL MAX-HP RECOVERY
+#    draw_health_bar()     renders the HP bar
+#    update_game()         max_hp rises slowly to target
+#
+#  [FEATURE 7] PROXIMITY DAMAGE IN CHEAT MODE
+#    update_game()         boss loses 45 HP/s when Vito moves near
+#
+#  [FEATURE 8] TRAP DAMAGE OVER TIME
+#    draw_traps()          renders red trap tiles
+#    update_game()         10 HP per contact (0.8 s cooldown)
+# =========================================================
 
 
 # =========================================================
 # Text function from given structure
 # =========================================================
+# Used by [FEATURE 4] dialogue text and all HUD labels
 def draw_text(x, y, text, font=GLUT_BITMAP_HELVETICA_18):
     glColor3f(1, 1, 1)
     glMatrixMode(GL_PROJECTION)
@@ -121,6 +166,8 @@ def draw_box(x, y, z, sx, sy, sz, color):
     glPopMatrix()
 
 
+# [FEATURE 1] 3D character model. with_sword=True attaches the sword arm;
+#             swing_val (0->1->0) drives the slash arc via glRotatef.
 def draw_character(x, y, angle_deg, color, scale=1.0, with_sword=False, with_relic=False, swing_val=0.0):
     """Draw a 3D Minecraft-style character. swing_val 0..1 animates the sword arm."""
     glPushMatrix()
@@ -144,7 +191,7 @@ def draw_character(x, y, angle_deg, color, scale=1.0, with_sword=False, with_rel
     glColor3f(*head_c)
     glPushMatrix(); glTranslatef(0,0,66*s); glScalef(20*s,20*s,20*s); glutSolidCube(1); glPopMatrix()
 
-    # Right arm + sword (swing_val controls the swing arc)
+    # [FEATURE 1] Right arm + sword. glRotatef on swing_val creates the slash arc.
     if with_sword:
         glPushMatrix()
         glTranslatef(22*s, 0, 52*s)              # shoulder pivot
@@ -215,6 +262,7 @@ def draw_walls():
         draw_box(w["x"], w["y"], 40, w["w"], w["h"], 80, (0.25, 0.25, 0.28))
 
 
+# [FEATURE 8] Renders red trap tiles. Damage logic is in update_game().
 def draw_traps():
     for t in traps:
         # red trap block
@@ -289,6 +337,7 @@ def draw_npcs():
             draw_relic_at_hannah(n["x"], n["y"])
 
 
+# [FEATURE 5] Renders Finch's bullets. Firing & movement logic is in update_game().
 def draw_boss_bullets():
     """Draw Finch's projectiles as glowing red/orange cubes."""
     flicker = 0.7 + 0.3 * math.sin(anim_t * 25)
@@ -422,6 +471,7 @@ def draw_rect_2d(x, y, w, h, color):
     glEnd()
 
 
+# [FEATURE 6] Draws the HP bar. Gradual max-HP recovery lives in update_game().
 def draw_health_bar():
     begin_2d()
     draw_rect_2d(20, 720, 260, 28, (0.12, 0.12, 0.12))  # dark border
@@ -471,6 +521,7 @@ def draw_crosshair():
     end_2d()
 
 
+# [FEATURE 1] 2D sword on the left in first-person. Mirrors sword_swing value.
 def draw_sword_overlay():
     """2D sword overlay shown only in first-person mode (left side)."""
     if not has_sword or camera_mode != "first":
@@ -496,6 +547,7 @@ def draw_sword_overlay():
     end_2d()
 
 
+# [FEATURE 4] Draws the dark chat box + current dialogue line.
 def draw_dialogue_overlay():
     if not dialogue_active:
         return
@@ -541,6 +593,7 @@ def draw_hud():
 # =========================================================
 # Dialogue system
 # =========================================================
+# [FEATURE 4] Opens a dialogue sequence. after= tag fires side-effects in finish_dialogue.
 def start_dialogue(lines, after=None):
     global dialogue_active, dialogue_lines, dialogue_index, dialogue_after
 
@@ -550,6 +603,7 @@ def start_dialogue(lines, after=None):
     dialogue_after = after
 
 
+# [FEATURE 4] Closes dialogue. [FEATURE 3] "l3_end" tag inside starts the L3->L4 fade.
 def finish_dialogue():
     global dialogue_active, dialogue_after, level_complete
     global max_hp, hp, has_sword, objective, level_stage, player_speed
@@ -582,7 +636,7 @@ def finish_dialogue():
         level_complete = True
         objective = "Finch runs deeper. Press Y for final pursuit."
 
-    elif dialogue_after == "l3_end":
+    elif dialogue_after == "l3_end":  # [FEATURE 3] triggers the 3-second fade to L4
         # Vito now holds both sword and relic; start slow fade to epilogue
         has_relic_in_hand = True
         transition_active = True
@@ -929,6 +983,7 @@ def move_player(dx, dy):
         player_moved_timer = 0.35
 
 
+# [FEATURE 2] Returns "Press F" hint when player is within range of an item or NPC.
 def nearby_prompt():
     if dialogue_active:
         return ""
@@ -956,6 +1011,7 @@ def collect_count(kind):
     return c
 
 
+# [FEATURE 2] Handles F key: picks up items, talks to NPCs, triggers story events.
 def try_interact():
     global objective, has_sword, player_speed, recovery_target
     global level_stage
@@ -1062,6 +1118,7 @@ def try_interact():
                 return
 
 
+# [FEATURE 1] Hit detection: checks range + facing angle to enemies and boss.
 def sword_attack():
     global objective
 
@@ -1105,7 +1162,7 @@ def update_game(dt):
     # Global animation timer (replaces glutGet)
     anim_t += dt
 
-    # Sword swing sine arc: 0 -> 1 -> 0
+    # [FEATURE 1] Sword swing animation — sine arc drives sword_swing 0->1->0
     if sword_swinging:
         sword_swing_t += dt * 3.5
         sword_swing = math.sin(sword_swing_t * math.pi)
@@ -1114,7 +1171,7 @@ def update_game(dt):
             sword_swing_t = 0.0
             sword_swinging = False
 
-    # Cheat mode: sword swings automatically toward nearest target
+    # [FEATURE 1] Cheat auto-swing: fires sword_attack() every 0.5 s automatically
     if cheat_mode and has_sword and not dialogue_active and not game_over:
         cheat_swing_cd -= dt
         if cheat_swing_cd <= 0 and not sword_swinging:
@@ -1125,7 +1182,7 @@ def update_game(dt):
                 cheat_swing_cd = 0.5
                 sword_attack()
 
-    # Fade-to-white transition L3 -> L4
+    # [FEATURE 3] L3->L4 auto transition: 3-second countdown then set_level(4)
     if transition_active:
         transition_timer -= dt
         if transition_timer <= 0:
@@ -1136,7 +1193,7 @@ def update_game(dt):
     if player_moved_timer > 0:
         player_moved_timer -= dt
 
-    # Gradual max HP recovery
+    # [FEATURE 6] Gradual max-HP recovery: rises 7 HP/s until recovery_target
     if max_hp < recovery_target:
         max_hp += dt * 7
         hp += dt * 7
@@ -1150,7 +1207,7 @@ def update_game(dt):
     if game_over or dialogue_active or level == 4:
         return
 
-    # Trap damage
+    # [FEATURE 8] Trap damage: 10 HP per touch, 0.8 s cooldown
     if trap_cooldown > 0:
         trap_cooldown -= dt
 
@@ -1195,9 +1252,7 @@ def update_game(dt):
             boss["cd"] = 1.0
             objective = "Finch attacked!"
 
-        # Cheat mode:
-        # Player does not need to swing sword,
-        # but must still move near boss.
+        # [FEATURE 7] Proximity damage in cheat mode: 45 HP/s if Vito moves within 260 units
         if cheat_mode and player_moved_timer > 0 and d < 260:
             boss["hp"] -= 45 * dt
             objective = "Cheat damage active: keep moving near Finch."
@@ -1205,7 +1260,7 @@ def update_game(dt):
         if boss["hp"] <= 0 and not level_complete and not dialogue_active:
             pass  # handled below
 
-        # Finch shoots a projectile toward Vito periodically
+        # [FEATURE 5] Boss fires one bullet every 2 s when player is within 500 units
         boss["shoot_cd"] -= dt
         if boss["shoot_cd"] <= 0 and d < 500 and boss["hp"] > 0:
             boss["shoot_cd"] = 2.0  # fire every 2 seconds
@@ -1229,7 +1284,7 @@ def update_game(dt):
             "The legendary item falls silent."
         ], "l3_end")
 
-    # Move boss bullets and check hits on player
+    # [FEATURE 5] Bullet movement + hit check. Despawn after 650 units or on contact.
     for b in boss_bullets[:]:
         b["x"] += b["dx"] * dt
         b["y"] += b["dy"] * dt
@@ -1280,7 +1335,7 @@ def keyboardListener(key, x, y):
 
     key = key.lower()
 
-    if dialogue_active:
+    if dialogue_active:  # [FEATURE 4] SPACE advances chat box lines
         if key == b' ':
             dialogue_index += 1
             # Epilogue special triggers based on which line is now shown
@@ -1309,12 +1364,12 @@ def keyboardListener(key, x, y):
         camera_mode = "first" if camera_mode == "third" else "third"
         return
 
-    if key == b'y':
+    if key == b'y':  # [FEATURE 3] Y key: manual next-level trigger
         if level_complete and level < 4:
             set_level(level + 1)
         return
 
-    if key == b'f':
+    if key == b'f':  # [FEATURE 2] F key: interact with nearby item or NPC
         try_interact()
         return
 
