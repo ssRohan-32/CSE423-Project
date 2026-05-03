@@ -472,7 +472,7 @@ def draw_crosshair():
 
 
 def draw_sword_overlay():
-    """2D sword overlay shown only in first-person mode."""
+    """2D sword overlay shown only in first-person mode (left side)."""
     if not has_sword or camera_mode != "first":
         return
 
@@ -481,13 +481,15 @@ def draw_sword_overlay():
     swing = sword_swing
 
     glPushMatrix()
-    glTranslatef(800 - 110 * swing, 100 + 65 * swing, 0)
-    glRotatef(-30 + 120 * swing, 0, 0, 1)
+    # Left-side position: mirror of right — swing pushes inward (right) and up
+    glTranslatef(200 + 110 * swing, 100 + 65 * swing, 0)
+    glRotatef(30 - 120 * swing, 0, 0, 1)
 
-    draw_rect_2d(0,   0,  16, 220, (0.75, 0.75, 0.85))
-    draw_rect_2d(3,  220,  10,  25, (0.85, 0.85, 0.95))
-    draw_rect_2d(-24, -18, 64,  18, (0.45, 0.22, 0.08))
-    draw_rect_2d(4,  -65,   8,  50, (0.25, 0.13, 0.05))
+    # Blade (flipped: negative width to face left)
+    draw_rect_2d(-16,  0,  16, 220, (0.75, 0.75, 0.85))
+    draw_rect_2d(-13, 220, 10,  25, (0.85, 0.85, 0.95))
+    draw_rect_2d(-40, -18, 64,  18, (0.45, 0.22, 0.08))
+    draw_rect_2d(-12, -65,  8,  50, (0.25, 0.13, 0.05))
 
     glPopMatrix()
 

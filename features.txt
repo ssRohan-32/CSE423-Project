@@ -1,0 +1,95 @@
+================================================================
+  MINECRAFT COATED NARRATIVE SWORD GAME - CSE423
+  9 Distinct Features
+================================================================
+
+1. NARRATIVE-DRIVEN MULTI-LEVEL PROGRESSION
+   The game unfolds across five distinct acts: a Prologue, three
+   gameplay levels, and an Epilogue. Each stage advances a continuous
+   story following Vito's journey of betrayal, recovery, and
+   confrontation. Level transitions are gated by story events rather
+   than simple win conditions, ensuring the player experiences the
+   full narrative arc before moving on.
+
+----------------------------------------------------------------
+
+2. DUAL CAMERA PERSPECTIVE (FIRST-PERSON & THIRD-PERSON)
+   Players toggle between a third-person overhead view and a
+   first-person perspective using the V key. In first-person mode,
+   the 3D character model is hidden and replaced with a 2D sword
+   overlay on the left side of the screen, simulating a held weapon.
+   The camera uses gluLookAt() to position itself at head height and
+   look along the player's facing direction.
+
+----------------------------------------------------------------
+
+3. 2D SWORD OVERLAY WITH SWING ANIMATION (FIRST-PERSON)
+   In first-person mode, the sword is rendered as a 2D overlay using
+   gluOrtho2D() coordinates. When the player attacks (left mouse
+   click), a smooth sine-arc animation plays: the blade swings
+   inward and upward then returns to rest. The swing value (0 to 1)
+   controls both the translation and rotation of the overlay,
+   creating a realistic slashing feel without any 3D mesh.
+
+----------------------------------------------------------------
+
+4. MINECRAFT-STYLE BLOCK CHARACTER MODELS
+   All characters — Vito, Hannah, Finch, enemies, and the boss —
+   are built entirely from glutSolidCube() primitives scaled and
+   translated to form a head, torso, two arms, two legs, and an
+   optional sword. The sword arm uses a shoulder pivot with
+   glRotatef() to animate swings. The boss is rendered at 1.8x
+   scale with a dark red palette to visually distinguish it.
+
+----------------------------------------------------------------
+
+5. INJURY & GRADUAL RECOVERY PROGRESSION SYSTEM
+   The prologue's betrayal event permanently reduces Vito's max HP
+   from 100 to 60. Throughout Levels 1 and 2, the player collects
+   potions that raise the max HP recovery target. Max HP then
+   recovers continuously at a fixed rate (7 HP/second) until the
+   target is reached, rather than snapping instantly. This creates
+   a slow, earned sense of recovery tied directly to story events.
+
+----------------------------------------------------------------
+
+6. CHEAT MODE WITH CONDITIONAL AUTO-ATTACK
+   Pressing C toggles cheat mode. In cheat mode, the sword
+   automatically swings every 0.5 seconds and deals increased
+   damage (70 per hit on enemies, 80 on the boss). Against the
+   boss specifically, proximity-based passive damage (45 HP/s) is
+   also applied — but only while Vito is actively moving, forcing
+   the player to keep engaging rather than standing still.
+
+----------------------------------------------------------------
+
+7. SNAKE-PATH DUNGEON WITH TRAP TILES & ENEMY PLACEMENT
+   Level 2 features an S-shaped maze generated entirely from wall
+   segments with deliberate gaps for navigation. Red trap tiles are
+   positioned at corridor choke points and gap approaches. Stepping
+   on a trap reduces HP by 10 with an 0.8-second cooldown to
+   prevent instant death from sustained contact. Max HP potions
+   (green blocks) are placed strategically along the safe path.
+
+----------------------------------------------------------------
+
+8. BOSS FIGHT WITH PROJECTILE SYSTEM
+   The Level 3 boss (Finch) has 260 HP, actively chases Vito, and
+   fires projectiles every 2 seconds when within range. Bullets are
+   drawn as glowing red-orange cubes with a flickering colour driven
+   by a sine function on the global animation timer. Each bullet
+   travels up to 650 units before despawning, and deals 15 damage
+   on contact with the player.
+
+----------------------------------------------------------------
+
+9. CINEMATIC EPILOGUE WITH SCRIPTED SCENE EVENTS
+   The epilogue is a fully scripted cinematic level. A 3-second
+   fade-to-white transition leads into it after the boss is defeated.
+   As the player advances through the dialogue with Hannah, specific
+   lines trigger in-scene events: the legendary relic appears in
+   Hannah's hand at dialogue line 3, then both Hannah and the relic
+   vanish at line 4. The scene ends in a white field of purple
+   flowers, leaving the story's meaning open to interpretation.
+
+================================================================
