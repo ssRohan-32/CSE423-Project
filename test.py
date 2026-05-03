@@ -89,50 +89,51 @@ cheat_swing_cd = 0.0
 # ---------------------------------------------------------
 #
 #  [FEATURE 1] SWORD SWING
-#    draw_character()     L.171   3D sword arm & swing arc
-#    draw_sword_overlay() L.524   2D left-side overlay (first-person)
-#    sword_attack()       L.1121  hit detection on click
-#    mouseListener()      L.1461  left-click trigger
-#    update_game()        L.1165  swing timer
-#    update_game()        L.1174  cheat auto-swing
+#    draw_character()     L.177   3D sword arm & swing arc
+#    draw_sword_overlay() L.531   2D left-side overlay (first-person)
+#    sword_attack()       L.1128  hit detection on click
+#    mouseListener()      L.1467  left-click trigger
+#    update_game()        L.1171  swing timer
+#    update_game()        L.1180  cheat auto-swing
 #
 #  [FEATURE 2] PRESS F TO INTERACT
-#    nearby_prompt()      L.987   shows "Press F" hint
-#    try_interact()       L.1015  item pickup & NPC dialogue
-#    keyboardListener()   L.1412  F key handler
+#    nearby_prompt()      L.993   shows "Press F" hint
+#    try_interact()       L.1021  item pickup & NPC dialogue
+#    keyboardListener()   L.1418  F key handler
 #
 #  [FEATURE 3] LEVEL SWITCH (Y) + AUTO TRANSITION L3->L4
-#    keyboardListener()   L.1407  Y key manual switch
-#    finish_dialogue()    L.639   "l3_end" tag starts the fade
-#    update_game()        L.1185  3-second countdown
-#    showScreen()         L.1549  fade-to-white overlay render
+#    keyboardListener()   L.1413  Y key manual switch
+#    finish_dialogue()    L.645   "l3_end" tag starts the fade
+#    update_game()        L.1191  3-second countdown
+#    showScreen()         L.1581  fade-to-white overlay render
 #
 #  [FEATURE 4] CHAT BOX  (Dialogue System)
-#    draw_dialogue_overlay() L.551   renders the box
-#    start_dialogue()         L.597   opens a sequence
-#    finish_dialogue()        L.607   closes + side-effects
-#    keyboardListener()       L.1378  SPACE advances lines
+#    draw_dialogue_overlay() L.557   renders the box
+#    start_dialogue()         L.603   opens a sequence
+#    finish_dialogue()        L.613   closes + side-effects
+#    keyboardListener()       L.1384  SPACE advances lines
 #
 #  [FEATURE 5] FINCH SHOOTS BULLETS
-#    draw_boss_bullets()  L.341   renders projectiles
-#    update_game()        L.1303  firing logic
-#    update_game()        L.1327  bullet movement + hit check
+#    draw_boss_bullets()  L.347   renders projectiles
+#    update_game()        L.1309  firing logic
+#    update_game()        L.1333  bullet movement + hit check
 #
 #  [FEATURE 6] HEALTH BAR + GRADUAL MAX-HP RECOVERY
-#    draw_health_bar()    L.475   renders the HP bar
-#    update_game()        L.1196  max_hp rises slowly to target
+#    draw_health_bar()    L.481   renders the HP bar
+#    update_game()        L.1202  max_hp rises slowly to target
 #
 #  [FEATURE 7] PROXIMITY DAMAGE IN CHEAT MODE
-#    update_game()        L.1295  boss loses 45 HP/s when Vito moves near
+#    update_game()        L.1301  boss loses 45 HP/s when Vito moves near
 #
 #  [FEATURE 8] TRAP DAMAGE OVER TIME
-#    draw_traps()         L.266   renders red trap tiles
-#    update_game()        L.1210  10 HP per contact, 0.8 s cooldown
+#    draw_traps()         L.272   renders red trap tiles
+#    update_game()        L.1216  10 HP per contact, 0.8 s cooldown
 #
 #  [FEATURE 9] ENEMY PATROL AI
-#    update_game()        L.1221  random wander when player is far; chase on enter
+#    update_game()        L.1227  random wander when player is far; chase on enter
 #
 # =============================================================
+
 
 
 # =========================================================
