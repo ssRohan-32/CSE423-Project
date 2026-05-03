@@ -1218,18 +1218,58 @@ def update_game(dt):
                 trap_cooldown = 0.8
                 objective = "Trap hit! HP reduced."
 
-    # Enemy movement and attacks
+    # Enemy movement and attacks  [FEATURE 9: ENEMY PATROL AI]
+    # Enemies wander randomly when player is out of range (d >= 420).
+    # They chase the player as soon as player steps within 420 units.
+    PATROL_RANGE = 420   # units: beyond this, enemy patrols
+    PATROL_SPEED = 0.55  # fraction of normal speed while patrolling
+    GRID_BOUND   = current_grid() - 30  # stay inside the arena
+
     for e in active_enemies():
         e["cd"] -= dt
         d = distance(player_x, player_y, e["x"], e["y"])
 
-        if d < 420 and d > 45:
-            dx = (player_x - e["x"]) / d
-            dy = (player_y - e["y"]) / d
+        if d < PATROL_RANGE:
+            # ── CHASE MODE: move straight toward player ───────────────
+            if d > 45:
+                dx = (player_x - e["x"]) / d
+                dy = (player_y - e["y"]) / d
+                e["x"] += dx * e["speed"] * dt
+                e["y"] += dy * e["speed"] * dt
+        else:
+            # ── PATROL MODE: wander randomly ──────────────────────────
+            # Initialise patrol keys if not yet set on this enemy
+            if "ptimer" not in e:
+                e["ptimer"] = 0.0
+                angle = random.uniform(0, 2 * math.pi)
+                e["pdx"] = math.cos(angle)
+                e["pdy"] = math.sin(angle)
 
-            e["x"] += dx * e["speed"] * dt
-            e["y"] += dy * e["speed"] * dt
+            # Count down; pick a new random direction when timer expires
+            e["ptimer"] -= dt
+            if e["ptimer"] <= 0:
+                e["ptimer"] = random.uniform(1.5, 3.0)
+                angle = random.uniform(0, 2 * math.pi)
+                e["pdx"] = math.cos(angle)
+                e["pdy"] = math.sin(angle)
 
+            # Move in patrol direction
+            spd = e["speed"] * PATROL_SPEED
+            nx = e["x"] + e["pdx"] * spd * dt
+            ny = e["y"] + e["pdy"] * spd * dt
+
+            # Bounce off arena boundary: reverse the offending axis
+            if nx < -GRID_BOUND or nx > GRID_BOUND:
+                e["pdx"] *= -1
+                nx = e["x"]
+            if ny < -GRID_BOUND or ny > GRID_BOUND:
+                e["pdy"] *= -1
+                ny = e["y"]
+
+            e["x"] = nx
+            e["y"] = ny
+
+        # Melee attack when touching player
         if d < 55 and e["cd"] <= 0:
             hp -= 8
             e["cd"] = 1.0

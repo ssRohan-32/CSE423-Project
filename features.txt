@@ -81,25 +81,18 @@
    brief overlaps without instant death but punishes slow movement.
 
 ================================================================
-  IDEAS FOR A 9TH FEATURE
+  IDEAS FOR A 9TH FEATURE   →   NOW IMPLEMENTED BELOW
 ================================================================
 
-  A) ENEMY PATROL AI
-     When Vito is far away (d > 420), enemies currently stand still.
-     Add a simple waypoint list to each enemy dict and make them walk
-     between points when idle. This makes levels feel alive and
-     forces the player to watch their surroundings.
-
-  B) STAMINA / DODGE ROLL
-     Add a stamina bar beneath the HP bar. Pressing SHIFT performs a
-     short-range roll in the facing direction (fast translate + brief
-     invincibility). Stamina depletes on use and recovers over time.
-     This adds a skill-based escape mechanic against traps and boss.
-
-  C) MINI-MAP (2D OVERHEAD)
-     Draw a small 80x80 2D overlay in the top-right corner using
-     gluOrtho2D(). Render Vito as a white dot, enemies as red dots,
-     NPCs as green dots, and wall outlines as grey lines. Helps
-     navigation in the dungeon levels where the path is complex.
+[FEATURE 9]  ENEMY PATROL AI
+   When the player is outside an enemy's detection range (420 units),
+   the enemy wanders the arena in a random direction. Every 1.5–3
+   seconds a new random angle is chosen so the path feels organic.
+   The enemy bounces off the arena boundary by reversing the
+   relevant velocity axis, keeping it inside the level at all times.
+   The moment the player steps within 420 units the enemy immediately
+   switches to chase mode, moving directly toward the player at full
+   speed. This makes quiet areas feel alive and rewards cautious play.
 
 ================================================================
+
